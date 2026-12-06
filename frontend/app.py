@@ -1,4 +1,7 @@
 
+import base64
+from pathlib import Path
+
 import streamlit as st
 import requests
 
@@ -9,6 +12,7 @@ import requests
 
 BACKEND_URL = "http://localhost:7860"
 TOP_P = 0.95  # K6* nucleus-sampling setting
+BACKGROUND_IMAGE = Path(__file__).parent / "dubai.png"
 
 
 # ---------------------------------------------------------
@@ -19,6 +23,64 @@ st.set_page_config(
     page_title="Aurora Stays",
     page_icon="🏨",
     layout="wide"
+)
+
+
+# ---------------------------------------------------------
+# Styling  -  background image + footer
+# ---------------------------------------------------------
+
+def load_background(path: Path) -> str:
+    """Return a CSS background rule for the image, or empty if missing."""
+    if not path.exists():
+        return ""
+    encoded = base64.b64encode(path.read_bytes()).decode()
+    return f"""
+    [data-testid="stAppViewContainer"] {{
+        background-image: url("data:image/png;base64,{encoded}");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+    }}
+    """
+
+
+st.markdown(
+    f"""
+    <style>
+    {load_background(BACKGROUND_IMAGE)}
+
+    /* Transparent header so the image shows through */
+    [data-testid="stHeader"] {{
+        background: rgba(0, 0, 0, 0);
+    }}
+
+    /* Semi-transparent white panel behind the main content for readability */
+    .block-container {{
+        background: rgba(255, 255, 255, 0.88);
+        border-radius: 12px;
+        padding: 2rem 2.5rem 4rem 2.5rem;
+        margin-top: 2rem;
+        margin-bottom: 4rem;
+    }}
+
+    /* Footer */
+    .app-footer {{
+        position: fixed;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        background-color: #1B8A3A;
+        color: #FFFFFF;
+        text-align: center;
+        padding: 10px 0;
+        font-size: 15px;
+        font-weight: 500;
+        z-index: 1000;
+    }}
+    </style>
+    """,
+    unsafe_allow_html=True
 )
 
 
@@ -151,3 +213,17 @@ if st.button("Submit", type="primary"):
                 "Unable to connect to the RAG API. "
                 "Please make sure the backend service is running."
             )
+
+
+# ---------------------------------------------------------
+# Footer
+# ---------------------------------------------------------
+
+st.markdown(
+    """
+    <div class="app-footer">
+        Amit Pandey &nbsp;|&nbsp; Cohort July 2026 &nbsp;|&nbsp; 06-12-2026
+    </div>
+    """,
+    unsafe_allow_html=True
+)
